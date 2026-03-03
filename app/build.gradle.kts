@@ -64,4 +64,5 @@ dependencies {
     implementation(libs.androidx.recyclerview)
     implementation(libs.glide)
     implementation(libs.material)
+    implementation(libs.androidx.paging.runtime.ktx)
 }
