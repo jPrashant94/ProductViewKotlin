@@ -14,14 +14,23 @@ import com.global.retrofitdemoxml.repo.ProductPagingSource
 import com.global.retrofitdemoxml.repo.ProductRepository
 import com.global.retrofitdemoxml.state.ProductUiState
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
 
+sealed class UiEvent {
+    object Logout : UiEvent()
+}
 class ProductViewModel(val repository: ProductRepository) : ViewModel() {
 
     private val _uiState = MutableStateFlow<ProductUiState>(ProductUiState.Loading)
 
     val uiState: MutableStateFlow<ProductUiState> = _uiState
+
+    private val _events = MutableSharedFlow<UiEvent>()
+    val events = _events.asSharedFlow()
 
 
 
@@ -35,7 +44,14 @@ class ProductViewModel(val repository: ProductRepository) : ViewModel() {
     ).flow.cachedIn(viewModelScope) // Crucial: Keeps data alive during rotation
 
 
-
+    // Example: When an API returns 401 Unauthorized
+    fun handleApiError(e: Exception) {
+        if (e is HttpException && e.code() == 401) {
+            viewModelScope.launch {
+                _events.emit(UiEvent.Logout)
+            }
+        }
+    }
 
 //    init {
 //        fetchProducts()

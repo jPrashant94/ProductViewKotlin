@@ -4,6 +4,7 @@ import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import com.global.retrofitdemoxml.apiservice.ApiService
 import com.global.retrofitdemoxml.model.Product
+import retrofit2.HttpException
 import java.io.IOException
 
 class ProductPagingSource(private val apiService: ApiService) : PagingSource<Int, Product>(){
@@ -24,6 +25,10 @@ class ProductPagingSource(private val apiService: ApiService) : PagingSource<Int
             LoadResult.Error(Exception("No Internet Connection"))
         }
         catch (e: Exception) {
+            if (e is HttpException && e.code() == 401) {
+                // Trigger a "Session Expired" event
+                // In a real app, you'd use a SharedFlow to tell the Activity to logout
+            }
             println("RESPONSE== " +e.message)
             LoadResult.Error(e)
         }
