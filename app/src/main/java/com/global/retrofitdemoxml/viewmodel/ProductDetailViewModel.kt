@@ -15,7 +15,7 @@ class ProductDetailViewModel(private val repository: ProductRepository) : ViewMo
 
 
     fun fetchProductDetail(id: Int) {
-
+        if (_uiState.value is DetailUIState.Success) return
         viewModelScope.launch {
             _uiState.value = DetailUIState.Loading
             try {
